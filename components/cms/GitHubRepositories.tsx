@@ -22,7 +22,7 @@ export async function GitHubRepositories({
   ]);
 
   return (
-    <Container htmlId="repositories" headline={headline}>
+    <Container headline={headline}>
       <ProjectCardGrid>
         <GitHubRepositories_Client repositories={repositories} technologies={technologies} />
       </ProjectCardGrid>

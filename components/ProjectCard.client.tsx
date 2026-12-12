@@ -56,7 +56,7 @@ function ProjectCardActions({
 }: {
   actions?: (ProjectCardAction | ProjectCardLink)[];
 }): React.ReactNode {
-  return actions ? (
+  return actions?.length ? (
     <>
       <ButtonGroup className="hidden sm:inline md:hidden lg:inline">
         {actions?.map((action) => {
@@ -101,16 +101,18 @@ function ProjectCardActions({
               const { label } = action;
 
               return isProjectCardLink(action) ? (
-                <DropdownItem key={label}>
-                  <Button as={Link} href={action.url} variant="light" size="sm" isExternal>
-                    {label}
-                  </Button>
+                <DropdownItem
+                  key={label}
+                  href={action.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  startContent={action.icon}
+                >
+                  {label}
                 </DropdownItem>
               ) : (
-                <DropdownItem key={label}>
-                  <Button onPress={action.onClick} variant="light" size="sm">
-                    {label}
-                  </Button>
+                <DropdownItem key={label} onPress={action.onClick} startContent={action.icon}>
+                  {label}
                 </DropdownItem>
               );
             })}
@@ -179,7 +181,7 @@ export function ProjectCard({
           {children}
         </CardBody>
 
-        {(actions || footer) && (
+        {(!!actions?.length || footer) && (
           <>
             <Divider />
 
@@ -210,7 +212,7 @@ export function ProjectCard({
             )}
           </ModalBody>
 
-          {actions && (
+          {!!actions?.length && (
             <>
               <Divider />
 

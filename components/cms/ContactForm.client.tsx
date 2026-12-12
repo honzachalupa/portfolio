@@ -25,7 +25,11 @@ export function ContactFormClient({
   emailAddress: string;
 }): React.ReactNode {
   const [sentStatus, setSentStatus] = useState<"sending" | "success" | "failed">();
-  const { register, handleSubmit } = useForm<FormValues>();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<FormValues>();
   const onSubmit: SubmitHandler<FormValues> = async (formData) => {
     setSentStatus("sending");
     try {
@@ -44,7 +48,7 @@ export function ContactFormClient({
     <Container headline={headline} className="flex flex-col items-center">
       <Card className="w-full md:w-2/3">
         <CardBody>
-          <Form onSubmit={handleSubmit(onSubmit)}>
+          <Form validationBehavior="aria" onSubmit={handleSubmit(onSubmit)}>
             {/* Honeypot field - hidden from users but visible to bots */}
             <input
               type="text"
@@ -62,23 +66,51 @@ export function ContactFormClient({
               aria-hidden="true"
             />
 
-            <Input type="text" label="Your name" labelPlacement="outside" {...register("name")} />
+            <Input
+              type="text"
+              label="Your name"
+              labelPlacement="outside"
+              isInvalid={Boolean(errors.name)}
+              errorMessage={errors.name?.message}
+              {...register("name", {
+                setValueAs: (value: string) => value.trim(),
+                maxLength: { value: 100, message: "Your name must be at most 100 characters." },
+              })}
+            />
 
             <Input
               type="email"
               label="Your e-mail address"
               labelPlacement="outside"
-              errorMessage="Please enter a valid email"
+              isInvalid={Boolean(errors.emailAddress)}
+              errorMessage={errors.emailAddress?.message}
               isRequired
-              {...register("emailAddress")}
+              {...register("emailAddress", {
+                setValueAs: (value: string) => value.trim().toLowerCase(),
+                required: "Please enter your email address.",
+                maxLength: { value: 254, message: "Your email must be at most 254 characters." },
+                pattern: {
+                  value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                  message: "Please enter a valid email address.",
+                },
+              })}
             />
 
             <Textarea
               label="Message"
               labelPlacement="outside"
-              errorMessage="Please enter a message"
+              isInvalid={Boolean(errors.message)}
+              errorMessage={errors.message?.message}
               isRequired
-              {...register("message")}
+              {...register("message", {
+                setValueAs: (value: string) => value.trim(),
+                required: "Please enter a message.",
+                minLength: { value: 10, message: "Your message must be at least 10 characters." },
+                maxLength: {
+                  value: 5000,
+                  message: "Your message must be at most 5000 characters.",
+                },
+              })}
             />
 
             <Button

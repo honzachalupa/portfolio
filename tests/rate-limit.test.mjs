@@ -3,45 +3,48 @@ import { test } from "node:test";
 import { checkRateLimit, getClientIp } from "../utils/rateLimit.ts";
 
 // This suite uses no provider credentials or network requests.
-test("shared limiter uses atomic increment with expiry and rejects exhausted quota", async () => {
+test("per-IP quota allows three requests and rejects further attempts in the same window", async () => {
+  const first = await checkRateLimit("192.0.2.10");
+  assert.equal(first.allowed, true);
+  assert.equal(first.remaining, 2);
+  assert.equal((await checkRateLimit("192.0.2.10")).remaining, 1);
+  assert.equal((await checkRateLimit("192.0.2.10")).allowed, true);
+  const blocked = await checkRateLimit("192.0.2.10");
+  assert.equal(blocked.allowed, false);
+  assert.equal(blocked.remaining, 0);
+  assert.equal(blocked.resetTime, first.resetTime);
+  assert.equal((await checkRateLimit("192.0.2.11")).allowed, true);
+});
+test("production uses the in-memory quota without an external service", async () => {
+  const oldEnv = process.env.NODE_ENV;
   const oldFetch = globalThis.fetch;
-  const oldUrl = process.env.UPSTASH_REDIS_REST_URL;
-  const oldToken = process.env.UPSTASH_REDIS_REST_TOKEN;
-  process.env.UPSTASH_REDIS_REST_URL = "https://mock-redis.invalid";
-  process.env.UPSTASH_REDIS_REST_TOKEN = "mock-token";
-  globalThis.fetch = async (_, options) => {
-    assert.equal(options.cache, "no-store");
-    const command = JSON.parse(options.body);
-    assert.equal(command[0], "EVAL");
-    assert.match(command[1], /INCR/);
-    assert.match(command[1], /PEXPIRE/);
-    assert.ok(!command[3].includes("192.0.2.1"));
-    return Response.json({ result: [4, 15000] });
+  process.env.NODE_ENV = "production";
+  globalThis.fetch = () => {
+    throw new Error("No network request expected");
   };
   try {
-    const result = await checkRateLimit("192.0.2.1");
-    assert.equal(result.allowed, false);
-    assert.equal(result.remaining, 0);
+    assert.equal((await checkRateLimit("192.0.2.12")).allowed, true);
   } finally {
     globalThis.fetch = oldFetch;
-    if (oldUrl === undefined) delete process.env.UPSTASH_REDIS_REST_URL;
-    else process.env.UPSTASH_REDIS_REST_URL = oldUrl;
-    if (oldToken === undefined) delete process.env.UPSTASH_REDIS_REST_TOKEN;
-    else process.env.UPSTASH_REDIS_REST_TOKEN = oldToken;
+    if (oldEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = oldEnv;
   }
 });
-test("production cannot fall back to per-instance quota", async () => {
-  const oldEnv = { ...process.env };
-  process.env.NODE_ENV = "production";
-  delete process.env.UPSTASH_REDIS_REST_URL;
-  delete process.env.UPSTASH_REDIS_REST_TOKEN;
+test("expired windows restore the quota, including at the expiry boundary", async () => {
+  const oldNow = Date.now;
+  let now = oldNow();
+  Date.now = () => now;
   try {
-    await assert.rejects(checkRateLimit("192.0.2.1"), /shared contact limiter/);
+    const options = { maxRequests: 1, windowMs: 1000 };
+    const first = await checkRateLimit("192.0.2.13", options);
+    now += 999;
+    assert.equal((await checkRateLimit("192.0.2.13", options)).allowed, false);
+    now += 1;
+    const renewed = await checkRateLimit("192.0.2.13", options);
+    assert.equal(renewed.allowed, true);
+    assert.equal(renewed.resetTime, first.resetTime + options.windowMs);
   } finally {
-    for (const key of ["NODE_ENV", "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"]) {
-      if (oldEnv[key] === undefined) delete process.env[key];
-      else process.env[key] = oldEnv[key];
-    }
+    Date.now = oldNow;
   }
 });
 test("Vercel quota ignores visitor forwarding header", () => {

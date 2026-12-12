@@ -1,6 +1,4 @@
-import { Button } from "@heroui/button";
 import { Card, CardFooter } from "@heroui/card";
-import { Link } from "@heroui/link";
 import { Tooltip } from "@heroui/tooltip";
 import { cache } from "react";
 import appleAppStoreApi from "@/actions/appleAppStore";
@@ -8,6 +6,7 @@ import githubApi from "@/actions/github";
 import hygraph from "@/actions/hygraph";
 import { Statistics as StatisticsProps } from "@/actions/hygraph/types";
 import { Container } from "../Container";
+import { LinkButton } from "../LinkButton";
 
 const getProjects = cache(async () => await hygraph.getProjects());
 const getClients = cache(async () => await hygraph.getClients());
@@ -40,43 +39,29 @@ export async function Statistics({ headline, items }: StatisticsProps): Promise<
 
   const actions = {
     clients: (
-      <Button as={Link} variant="light" color="primary" href="/clients" className="w-full">
+      <LinkButton variant="light" color="primary" href="/clients" className="w-full">
         View clients
-      </Button>
+      </LinkButton>
     ),
     projects: (
-      <Button
-        as={Link}
-        variant="light"
-        color="primary"
-        href="/projects/commercial"
-        className="w-full"
-      >
+      <LinkButton variant="light" color="primary" href="/projects/commercial" className="w-full">
         View projects
-      </Button>
+      </LinkButton>
     ),
     iOSapps: (
-      <Button
-        as={Link}
-        variant="light"
-        color="primary"
-        href="/projects/personal"
-        className="w-full"
-      >
+      <LinkButton variant="light" color="primary" href="/projects/personal" className="w-full">
         View iOS apps
-      </Button>
+      </LinkButton>
     ),
     githubRepositories: (
-      <Button
-        // Using "a" instead of Link. https://github.com/vercel/next.js/issues/44295
-        as="a"
+      <LinkButton
         variant="light"
         color="primary"
         href="/projects/personal#repositories"
         className="w-full"
       >
         View repositories
-      </Button>
+      </LinkButton>
     ),
   };
 
@@ -105,21 +90,19 @@ export async function Statistics({ headline, items }: StatisticsProps): Promise<
             className="max-w-[200px] text-center"
             showArrow
           >
-            <Card className="w-full min-w-0 h-full aspect-square px-4 gap-1 flex flex-col items-center justify-center text-center cursor-pointer">
-              <span className="text-4xl">
-                <span className="font-bold">{value}</span>
-                <span className="opacity-50">{unit}</span>
-              </span>
+            <Card className="w-full min-w-0 h-full min-h-44 aspect-square flex flex-col text-center">
+              <div className="w-full grow px-4 py-4 gap-1 flex flex-col items-center justify-center">
+                <span className="text-4xl">
+                  <span className="font-bold">{value}</span>
+                  <span className="opacity-50">{unit}</span>
+                </span>
 
-              <span className="w-full text-sm leading-snug font-light opacity-50 text-center text-balance break-words">
-                {description}
-              </span>
+                <span className="w-full text-sm leading-snug font-light opacity-50 text-center text-balance break-words">
+                  {description}
+                </span>
+              </div>
 
-              {action && (
-                <CardFooter className="py-1 absolute bottom-0 w-[calc(100%_-_8px)] z-10">
-                  {action}
-                </CardFooter>
-              )}
+              {action && <CardFooter className="shrink-0 px-2 py-1">{action}</CardFooter>}
             </Card>
           </Tooltip>
         ))}

@@ -63,10 +63,18 @@ Migrated Next.js React Compiler configuration, replaced the Tailwind PostCSS plu
 
 Validation: clean frozen-lockfile installation, lint and type checking, production build, GraphQL generation against the real Hygraph schema into a temporary directory, all six sitemap pages with correct canonical URLs, and browser checks of desktop/mobile navigation, light/dark themes, project dialogs, README loading, App Store screenshots/tabs, and contact form rendering. No real email was sent. Vercel Analytics cannot be fully validated on the local production server because its script is provided by Vercel hosting.
 
-The full dependency audit reports two high-severity findings in development tooling:
+The October dependency audit reported two high-severity findings in development tooling (superseded by the December security refresh below):
 
 - [`@graphql-tools/utils` 11.2.2](https://github.com/advisories/GHSA-7mx3-vvmw-hjmv): the latest Codegen CLI and client preset require `^11.2.0`; the fixed version is in major 12. No incompatible override was introduced.
 - [`braces` 3.0.3](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm): no patched release is available.
+
+### Security refresh: 2026-12-12
+
+Updated Next.js to 16.4.6 within the existing minor release, GraphQL Codegen CLI to 8.0.0, client preset to 7.0.1 and dotenv-cli to 11.1.0. Codegen now resolves GraphQL Tools utils 13.2.3. The current Bun audit reports no advisories; the former braces advisory has been withdrawn.
+
+Explicit security overrides keep cross-spawn on patched 7.x, ws on patched 8.x, and minimatch on 11.0.12 or later. graphql-config 6.0.0 still declares minimatch 10, which has no patched version for the reported advisories. Its named `minimatch(path, pattern, { dot: true })` API remains supported in 11; generation against the real CMS and the TypeScript check verify this integration. Revisit the minimatch override when graphql-config updates its range.
+
+Contact delivery uses the in-memory quota documented below and requires no separate storage service.
 
 ### Biome migration: 2026-10-07
 
@@ -92,6 +100,6 @@ Apple data is fetched directly by server components. Published versions, locale 
 
 The contact form posts only name, visitor email, message and honeypot in one request. The server chooses delivery addresses from CMS and sends confirmation after the main message. Invalid delivery parameters are rejected, and confirmation failure does not mark the already delivered message as failed. Generic HTTP utilities are no longer Server Actions.
 
-**Required before production deployment:** configure `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for the contact endpoint's shared atomic quota. No storage service was provisioned by this change. Production intentionally returns 503 when the shared limiter is absent or unavailable. Local development can use the in-memory fallback. Connect an existing Upstash Redis instance to the appropriate Vercel environment and verify the limiter before publishing these changes. Never commit credentials.
+The contact endpoint uses a best-effort in-memory limit of three requests per IP per 15 minutes in development and production. Counters expire automatically, are independent across server instances, and reset when a process restarts. This is an intentional tradeoff for a small personal portfolio. Validation, honeypot and spam checks remain enabled. No Redis credentials or separate storage service are required; CMS and Resend configuration are still necessary for delivery.
 
 Run `bun run test`, `bun run lint` and `bun run build`. Tests mock mail providers and upstream services; they do not deliver real mail. See `NEXT_ARCHITECTURE_REVIEW.md` for the original findings and remediation evidence.

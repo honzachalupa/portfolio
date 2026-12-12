@@ -1,4 +1,4 @@
-import { Fragment, Suspense } from "react";
+import { Suspense } from "react";
 import { HygraphGetPageData } from "@/actions/hygraph/page";
 import { About } from "./cms/About";
 import { ContactForm } from "./cms/ContactForm";
@@ -46,9 +46,13 @@ export function ContentRenderer({ page }: ContentRendererProps): React.ReactNode
     /* title, */ components: { content },
   }: HygraphGetPageData): React.ReactNode => {
     const children = content.map((data, i) => (
-      <Fragment key={i}>
+      <div
+        key={i}
+        id={data.__typename === "GitHubRepositories" ? "repositories" : undefined}
+        className="scroll-mt-20"
+      >
         <Suspense fallback={<LoadingIndicator />}>{renderComponent(data)}</Suspense>
-      </Fragment>
+      </div>
     ));
 
     return children;

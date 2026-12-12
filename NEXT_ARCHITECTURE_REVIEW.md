@@ -10,12 +10,17 @@ Níže je původní snapshot revize. Nálezy byly následně opraveny v pracovn�
 
 ## Stav po opravách
 
+- Finální release review: mobilní projektové akce používají přímo položky menu; interní statistické odkazy používají klientský Next Link. Kotva repozitářů existuje před Suspense načítáním, takže navigace zachová hlavičku a posune obsah na správné místo.
+- Statistiky mají footer v běžném toku layoutu; na šířce 320 px bylo ověřeno, že popisek a tlačítko mají odstup 26.75 px. Kontaktní formulář validuje stejné trimmed délky jako server a krátkou zprávu odmítne konkrétní inline chybou. Screenshot a README dialogy mají stabilní přístupné názvy.
+- Ověření těchto oprav: všech 21 testů, Biome, TypeScript a produkční build prošly. Browser ověřil mobilní README přes Enter, validační chybu formuláře, screenshot dialog a kotvu repozitářů 80 px pod horním okrajem. Reálný mail nebyl odeslán.
+- Zjednodušení kontaktu (2026-12-12): na přání uživatele byl Redis odstraněn. Limit tří požadavků na IP za 15 minut funguje v paměti jedné instance i v produkci. Mezi instancemi se nesdílí a restart jej vynuluje; pro osobní portfolio jde o přijatý kompromis. Validace, honeypot a spam kontroly zůstaly zachované.
+
 - Obecné Server Actions odstraněny: produkční build manifest má prázdné seznamy node/edge akcí. Kontakt je jeden validovaný browser POST se serverem určenými adresami.
 - JWT se vytváří při každém uncached Apple načítání; chyby API se nevracejí jako úspěšné prázdné seznamy. Publikované verze a lokalizace, pagination a paralelní screenshots jsou zpracované ve sdílené server-only službě.
 - Celé katalogy ikon nahrazeny explicitním registrem, Markdown v serverových kartách renderován serverově. Největší nový klientský JS chunk má přibližně 235 KB raw / 73 KB gzip, proti původnímu 10 MB chunku. Jde o srovnání build artefaktů, nikoliv celkové přenosové velikosti stránky.
 - Na lokálním produkčním serveru všech šest CMS cest vrací 200 a správný canonical; neexistující cesta i doslovné procento vracejí 404 s noindex.
 - Zpracování CMS chyb, sdílená memoization, cache tags/zero TTL, paralelní fetch, GitHub pagination a README chyby, přesné operation types, metadata, skutečný sitemap updatedAt, přístupnost a předrenderování/ISR jsou opravené.
-- Kontaktní limiter má sdílenou atomickou Redis implementaci, ale vyžaduje produkční UPSTASH_REDIS_REST_URL/TOKEN. Read-only kontrola Vercel env metadata potvrdila, že obě proměnné v projektu chybějí; Upstash integrace účtu rovněž není připojená. Bez konfigurace vrací odesílání 503; tuto infrastrukturu ještě musí uživatel připojit.
+- Kontaktní limiter už nevyžaduje žádné externí úložiště ani nové proměnné prostředí a neblokuje produkční odesílání kvůli chybějícímu Redis. Skutečné doručení stále vyžaduje funkční konfiguraci CMS a Resendu.
 - 21 mock testů prošlo a pokrývá email validation/quota/delivery failure, cache options, CMS error versus missing data a Apple status/pagination/JWT. Browser ověřil skutečná Apple data, klávesnicové otevření screenshotu a načtení README. Lint, typecheck a production build prošly. Reálný mail nebyl poslán.
 
 ## P1: opravit před dalšími optimalizacemi

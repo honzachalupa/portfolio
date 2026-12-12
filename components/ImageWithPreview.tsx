@@ -38,7 +38,13 @@ export function ImageWithPreview({
         />
       </button>
 
-      <Modal backdrop="blur" size="5xl" isOpen={isOpen} onOpenChange={onOpenChange}>
+      <Modal
+        aria-label={`Preview ${alt}`}
+        backdrop="blur"
+        size="5xl"
+        isOpen={isOpen}
+        onOpenChange={onOpenChange}
+      >
         <ModalContent className="p-0 pt-10 w-fit h-fit">
           <Image
             src={image.url}

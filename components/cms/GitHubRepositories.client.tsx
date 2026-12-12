@@ -136,11 +136,9 @@ export function GitHubRepositories_Client({
         }}
       >
         <ModalContent>
-          {!selectedRepositoryReadme?.content && (
-            <ModalHeader>
-              <h1 className="text-3xl font-medium text-primary">{selectedRepositoryName}</h1>
-            </ModalHeader>
-          )}
+          <ModalHeader className={selectedRepositoryReadme?.content ? "sr-only" : undefined}>
+            <h1 className="text-3xl font-medium text-primary">{selectedRepositoryName}</h1>
+          </ModalHeader>
 
           <ModalBody className="overflow-scroll">
             {readmeError ? (
