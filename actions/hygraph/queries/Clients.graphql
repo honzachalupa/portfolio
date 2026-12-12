@@ -1,5 +1,5 @@
 query Clients {
-  clients {
+  clients(stage: PUBLISHED) {
     name
   }
 }

@@ -1,5 +1,5 @@
 query Projects {
-  projects {
+  projects(stage: PUBLISHED) {
     name
   }
 }

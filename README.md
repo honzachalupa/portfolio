@@ -103,3 +103,11 @@ The contact form posts only name, visitor email, message and honeypot in one req
 The contact endpoint uses a best-effort in-memory limit of three requests per IP per 15 minutes in development and production. Counters expire automatically, are independent across server instances, and reset when a process restarts. This is an intentional tradeoff for a small personal portfolio. Validation, honeypot and spam checks remain enabled. No Redis credentials or separate storage service are required; CMS and Resend configuration are still necessary for delivery.
 
 Run `bun run test`, `bun run lint` and `bun run build`. Tests mock mail providers and upstream services; they do not deliver real mail. See `NEXT_ARCHITECTURE_REVIEW.md` for the original findings and remediation evidence.
+
+### Published pages and ISR
+
+The build prerenders the published Hygraph routes. Public queries explicitly use the `PUBLISHED` stage. The CMS field `isHidden` controls navigation visibility only. Published contact and project pages use it and remain accessible by URL.
+
+HTML and CMS reads revalidate after one hour. A newly published slug can render on its first request without rebuilding. A previously cached 404, a renamed URL, or an unpublished page is refreshed on demand after its cache expires. The first request after expiry can still receive the stale response while regeneration runs. For immediate removal or a content cutover, deploy a fresh build. An upstream CMS failure fails regeneration instead of replacing existing HTML with a 404.
+
+The public App Store endpoint retains its JSON response and caches successful responses at the Vercel CDN for one hour. Pages use the shared server-side loader directly.

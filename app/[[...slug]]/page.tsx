@@ -4,6 +4,10 @@ import hygraphApi from "@/actions/hygraph";
 import { ContentRenderer } from "@/components/ContentRenderer";
 import { SITE_URL } from "@/utils/site";
 
+export const dynamic = "force-static";
+export const dynamicParams = true;
+export const revalidate = 3600;
+
 type Props = { params: Promise<{ slug?: string[] }> };
 const parseSlug = (slug?: string[]): string => "/" + (slug?.join("/") ?? "");
 

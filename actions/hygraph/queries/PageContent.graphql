@@ -1,5 +1,5 @@
 query PageContent($slug: String!) {
-  page(where: { slug: $slug }) {
+  page(stage: PUBLISHED, where: { slug: $slug }) {
     slug
     title
     components {

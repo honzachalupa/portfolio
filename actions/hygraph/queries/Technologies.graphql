@@ -1,5 +1,5 @@
 query Technologies {
-  technologyItems(first: 20) {
+  technologyItems(stage: PUBLISHED, first: 20) {
     name
     url
     iconName

@@ -1,5 +1,5 @@
 query Pages {
-  pages(first: 100) {
+  pages(stage: PUBLISHED, first: 100) {
     updatedAt
     title
     slug

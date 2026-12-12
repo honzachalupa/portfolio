@@ -1,5 +1,5 @@
 query SiteConfig {
-  configs {
+  configs(stage: PUBLISHED) {
     jobDescription
     emailAddress
     phoneNumber

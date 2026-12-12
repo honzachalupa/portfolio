@@ -6,7 +6,7 @@ import { print } from "graphql";
 export async function executeHygraphQuery<T, V extends Record<string, unknown>>(
   document: TypedDocumentNode<T, V>,
   variables: V = {} as V,
-  revalidationTime = 60,
+  revalidationTime = 3600,
 ): Promise<T> {
   const url = process.env.HYGRAPH_CONTENT_API_URL;
   if (!url) throw new Error("HYGRAPH_CONTENT_API_URL is not configured");
