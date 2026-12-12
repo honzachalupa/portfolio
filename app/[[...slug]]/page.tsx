@@ -20,7 +20,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = parseSlug((await params).slug);
   const [config, page] = await Promise.all([hygraphApi.getConfig(), hygraphApi.getPage(slug)]);
   if (!page) notFound();
-  const title = [config?.seo?.name, page.title].filter(Boolean).join(" | ");
+  const title =
+    slug === "/"
+      ? config?.seo?.name
+      : [config?.seo?.name, page.title].filter(Boolean).join(" | ");
   const description = config?.seo?.description;
   return {
     title,
@@ -32,7 +35,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function Page({ params }: Props): Promise<React.ReactNode> {
-  const page = await hygraphApi.getPage(parseSlug((await params).slug));
+  const slug = parseSlug((await params).slug);
+  const [page, pages] = await Promise.all([
+    hygraphApi.getPage(slug),
+    slug === "/" ? hygraphApi.getPages() : Promise.resolve(null),
+  ]);
   if (!page) notFound();
-  return <ContentRenderer page={page} />;
+  return <ContentRenderer page={page} pages={pages} />;
 }
