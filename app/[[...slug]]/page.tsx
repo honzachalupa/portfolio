@@ -35,11 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function Page({ params }: Props): Promise<React.ReactNode> {
-  const slug = parseSlug((await params).slug);
-  const [page, pages] = await Promise.all([
-    hygraphApi.getPage(slug),
-    slug === "/" ? hygraphApi.getPages() : Promise.resolve(null),
-  ]);
+  const page = await hygraphApi.getPage(parseSlug((await params).slug));
   if (!page) notFound();
-  return <ContentRenderer page={page} pages={pages} />;
+  return <ContentRenderer page={page} />;
 }
